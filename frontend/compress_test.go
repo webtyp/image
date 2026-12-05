@@ -1,13 +1,11 @@
-//go:build wasm
-
-package browser_test
+package frontend_test
 
 import (
 	"bytes"
 	"syscall/js"
 	"testing"
 
-	"webtyp.com/image/browser"
+	"webtyp.com/image/frontend"
 )
 
 func setupJSMock(t *testing.T) func() {
@@ -124,7 +122,7 @@ func TestCompress_ResizeLargeImage(t *testing.T) {
 	defer cleanup()
 
 	file := createMockFile(3000, 2000, false)
-	res, err := browser.Compress(file, browser.Config{
+	res, err := frontend.Compress(file, frontend.Config{
 		MaxEdge: 1920,
 		Quality: 0.8,
 		Type:    "image/webp",
@@ -143,7 +141,7 @@ func TestCompress_SmallImageNotEnlarged(t *testing.T) {
 	defer cleanup()
 
 	file := createMockFile(800, 600, false)
-	res, err := browser.Compress(file, browser.Config{
+	res, err := frontend.Compress(file, frontend.Config{
 		MaxEdge: 1920,
 		Quality: 0.8,
 		Type:    "image/webp",
@@ -162,12 +160,12 @@ func TestCompress_EmptyConfigUsesDefaults(t *testing.T) {
 	defer cleanup()
 
 	file := createMockFile(3000, 2000, false)
-	res, err := browser.Compress(file, browser.Config{})
+	res, err := frontend.Compress(file, frontend.Config{})
 	if err != nil {
 		t.Fatalf("error inesperado en Compress: %v", err)
 	}
-	if res.Type != browser.DefaultType {
-		t.Errorf("tipo esperado '%s', obtenido '%s'", browser.DefaultType, res.Type)
+	if res.Type != frontend.DefaultType {
+		t.Errorf("tipo esperado '%s', obtenido '%s'", frontend.DefaultType, res.Type)
 	}
 	if res.Width != 1920 || res.Height != 1280 {
 		t.Errorf("dimensiones esperadas con DefaultMaxEdge (1920) = 1920x1280, obtenidas %dx%d", res.Width, res.Height)
@@ -180,7 +178,7 @@ func TestCompressToFit_LooseLimit(t *testing.T) {
 	defer cleanup()
 
 	file := createMockFile(1000, 1000, false)
-	res, err := browser.CompressToFit(file, 500000, browser.Config{})
+	res, err := frontend.CompressToFit(file, 500000, frontend.Config{})
 	if err != nil {
 		t.Fatalf("error inesperado en CompressToFit: %v", err)
 	}
@@ -195,7 +193,7 @@ func TestCompressToFit_TightLimit(t *testing.T) {
 	defer cleanup()
 
 	file := createMockFile(1000, 1000, false)
-	_, err := browser.CompressToFit(file, 5, browser.Config{})
+	_, err := frontend.CompressToFit(file, 5, frontend.Config{})
 	if err == nil {
 		t.Fatal("se esperaba error al no poder comprimir por debajo de 5 bytes, se obtuvo nil")
 	}
@@ -216,11 +214,11 @@ func TestCompress_OffscreenCanvasMissingOrderCheck(t *testing.T) {
 
 	fileProxy := js.Global().Get("Proxy").New(js.Global().Get("Object").New(), proxyHandler)
 
-	_, err := browser.Compress(fileProxy, browser.Config{})
+	_, err := frontend.Compress(fileProxy, frontend.Config{})
 	if err == nil {
 		t.Fatal("se esperaba ErrUnsupported, se obtuvo nil")
 	}
-	if err != browser.ErrUnsupported {
+	if err != frontend.ErrUnsupported {
 		t.Fatalf("se esperaba ErrUnsupported, se obtuvo: %v", err)
 	}
 	if fileAccessed {
@@ -234,7 +232,7 @@ func TestCompress_InvalidImageFile(t *testing.T) {
 	defer cleanup()
 
 	file := createMockFile(0, 0, true)
-	_, err := browser.Compress(file, browser.Config{})
+	_, err := frontend.Compress(file, frontend.Config{})
 	if err == nil {
 		t.Fatal("se esperaba error para archivo de imagen invalido, se obtuvo nil")
 	}
@@ -246,7 +244,7 @@ func TestCompress_ValidImageDataReturned(t *testing.T) {
 	defer cleanup()
 
 	file := createMockFile(100, 100, false)
-	res, err := browser.Compress(file, browser.Config{})
+	res, err := frontend.Compress(file, frontend.Config{})
 	if err != nil {
 		t.Fatalf("error inesperado en Compress: %v", err)
 	}

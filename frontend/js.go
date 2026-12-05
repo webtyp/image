@@ -1,6 +1,4 @@
-//go:build wasm
-
-package browser
+package frontend
 
 const (
 	jsOffscreenCanvas   = "OffscreenCanvas"

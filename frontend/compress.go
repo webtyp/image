@@ -1,6 +1,4 @@
-//go:build wasm
-
-package browser
+package frontend
 
 import (
 	"syscall/js"
@@ -58,7 +56,7 @@ func Compress(file js.Value, c Config) (Result, error) {
 
 	bitmapVal, err := await.Promise(js.Global().Call(jsCreateImageBitmap, file))
 	if err != nil {
-		return Result{}, fmt.Errf("image/browser: error al decodificar imagen: %v", err)
+		return Result{}, fmt.Errf("image/frontend: error al decodificar imagen: %v", err)
 	}
 	defer bitmapVal.Call(jsClose)
 
@@ -92,12 +90,12 @@ func Compress(file js.Value, c Config) (Result, error) {
 
 	blobVal, err := await.Promise(canvas.Call(jsConvertToBlob, opts))
 	if err != nil {
-		return Result{}, fmt.Errf("image/browser: error al convertir canvas a blob: %v", err)
+		return Result{}, fmt.Errf("image/frontend: error al convertir canvas a blob: %v", err)
 	}
 
 	bufVal, err := await.Promise(blobVal.Call(jsArrayBuffer))
 	if err != nil {
-		return Result{}, fmt.Errf("image/browser: error al obtener arrayBuffer: %v", err)
+		return Result{}, fmt.Errf("image/frontend: error al obtener arrayBuffer: %v", err)
 	}
 
 	u8 := js.Global().Get(jsUint8Array).New(bufVal)
@@ -144,7 +142,7 @@ func CompressToFit(file js.Value, maxBytes int, c Config) (Result, error) {
 		}
 
 		if currentQuality <= minQuality {
-			return Result{}, fmt.Errf("image/browser: no se pudo comprimir por debajo de %d bytes (ultimo tamaño: %d bytes)", maxBytes, len(res.Data))
+			return Result{}, fmt.Errf("image/frontend: no se pudo comprimir por debajo de %d bytes (ultimo tamaño: %d bytes)", maxBytes, len(res.Data))
 		}
 
 		currentQuality -= step

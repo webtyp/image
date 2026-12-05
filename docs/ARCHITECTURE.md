@@ -10,16 +10,16 @@ The package is split into four parts:
 |---|---|---|---|
 | **Builders** | `webtyp.com/image` | Tagless | Render, both server & client |
 | **Pipeline** | `webtyp.com/image/min` | `//go:build !wasm` | Build time, on server |
-| **Browser** | `webtyp.com/image/browser` | `//go:build wasm` | Client-side pre-upload |
+| **Frontend** | `webtyp.com/image/frontend` | `frontend/` (sin etiqueta) | Client-side pre-upload |
 | **Favicon** | `webtyp.com/image/favicon` | `//go:build !wasm` | Build time, icon derivation |
 
 `favicon` valida y deriva, pero no sanea: un SVG de un tercero se limpia en `webtyp/svg`, no en el redimensionador.
 
 - **`types.go`**: Contains core types like `Asset` and `Variant`, as well as suffix conventions (`Variant.Suffix()`) and pixel widths (`Variant.Width()`).
 - **`builders.go`**: HTML builders like `Img()`, `Responsive()`, `Picture()`, and `Source()`.
-- **`browser/compress.go`**: Client-side `Compress` and `CompressToFit` utilizing browser `OffscreenCanvas`.
-- **`browser/js.go`**: Constant definitions for JS global/property names.
-- **`browser/errors.go`**: Sentinel errors like `ErrUnsupported`.
+- **`frontend/compress.go`**: Client-side `Compress` and `CompressToFit` utilizing browser `OffscreenCanvas`.
+- **`frontend/js.go`**: Constant definitions for JS global/property names.
+- **`frontend/errors.go`**: Sentinel errors like `ErrUnsupported`.
 - **`favicon/favicon.go`**: `Derive` — de un logo cuadrado al juego de iconos (`icon-32.png`, `icon-192.png`, `apple-touch-icon.png`, `icon-512.png` (solo con un logo de 512 o más; no se enlaza en `<head>`, es el ícono de instalación de la PWA), `favicon.ico`, `favicon.svg`).
 - **`favicon/ico.go`**: Codificador ICO mínimo (22 bytes de cabecera + PNG de 32×32 embebido).
 - **`favicon/errors.go`**: `ErrNoRaster`, `ErrUndecodable`, `ErrNotSquare`, `ErrTooSmall` (valida y deriva, no sanea SVG).
@@ -32,7 +32,7 @@ The package is split into four parts:
 ## Core Concepts
 
 ### Browser Image Compression (`OffscreenCanvas`)
-The client layer (`webtyp.com/image/browser`) decompresses, resizes, and re-encodes user-selected files using the browser's native capabilities before uploading.
+The client layer (`webtyp.com/image/frontend`) decompresses, resizes, and re-encodes user-selected files using the browser's native capabilities before uploading.
 
 Using `OffscreenCanvas` and `convertToBlob()` guarantees all asynchronous operations return `Promise` objects, seamlessly integrating with `webtyp.com/await`. This avoids DOM manipulation or callback-based APIs (`canvas.toBlob`), keeping client-side operations fast and decoupled from document elements.
 

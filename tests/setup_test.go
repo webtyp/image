@@ -120,13 +120,6 @@ func (e *TestEnv) assertWebPExists(name string, v image.Variant) {
 	}
 }
 
-func (e *TestEnv) assertWebPNotExists(name string, v image.Variant) {
-	path := filepath.Join(e.OutputDir, fmt.Sprintf("%s.%s.webp", name, v.Suffix()))
-	if _, err := os.Stat(path); err == nil {
-		e.t.Errorf("expected WebP variant %s for %s NOT to exist", v.Suffix(), name)
-	}
-}
-
 func createTestImage(path string, width, height int) error {
 	img := stdimage.NewRGBA(stdimage.Rect(0, 0, width, height))
 	for y := 0; y < height; y++ {

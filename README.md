@@ -7,7 +7,7 @@ Todo lo relacionado con imágenes para WebTyp: builders HTML + pipeline de optim
 
 1. **Builders** (`webtyp.com/image`) — `Img`, `Picture`, `Source`, construcción de elementos HTML. Compila para WASM y backend. Sin etiquetas de construcción (build tags).
 2. **Pipeline** (`webtyp.com/image/min`) — `Handler`, `Config`, procesamiento WebP. Solo para backend (`//go:build !wasm`).
-3. **Navegador** (`webtyp.com/image/browser`) — `Compress`, `CompressToFit`, compresión y redimensionado en el cliente antes de subir. Solo para WASM (`//go:build wasm`).
+3. **Navegador** (`webtyp.com/image/frontend`) — `Compress`, `CompressToFit`, compresión y redimensionado en el cliente antes de subir. Solo navegador (carpeta `frontend/`, sin etiqueta).
 4. **Favicon** (`webtyp.com/image/favicon`) — `//go:build !wasm` — de un logo cuadrado al juego de iconos.
 
 ## Favicon (Backend)
@@ -24,19 +24,19 @@ for _, f := range files {
 
 ## Compresión en el cliente (Frontend/WASM)
 ```go
-import "webtyp.com/image/browser"
+import "webtyp.com/image/frontend"
 
 // En el handler del evento 'change' de un <input type="file">:
 file := input.Get("files").Index(0)
 
 // Comprimir a 1920px maxEdge, WebP, calidad 0.85
-res, err := browser.Compress(file, browser.Config{
+res, err := frontend.Compress(file, frontend.Config{
     MaxEdge: 1920,
     Quality: 0.85,
     Type:    "image/webp",
 })
 if err != nil {
-    // Manejar error (p.ej. browser.ErrUnsupported)
+    // Manejar error (p.ej. frontend.ErrUnsupported)
 }
 
 // res.Data contiene los []byte listos para subir por HTTP
