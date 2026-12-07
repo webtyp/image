@@ -151,3 +151,14 @@ func CompressToFit(file js.Value, maxBytes int, c Config) (Result, error) {
 		}
 	}
 }
+
+// CompressBytes es Compress para una imagen que ya está en memoria (por ejemplo, leída de un archivo soltado o
+// elegido): arma un Blob con los bytes y lo comprime igual.
+//
+//	res, err := frontend.CompressBytes(data, frontend.Config{MaxEdge: frontend.DefaultMaxEdge, Type: "image/jpeg"})
+func CompressBytes(data []byte, c Config) (Result, error) {
+	arr := js.Global().Get(jsUint8Array).New(len(data))
+	js.CopyBytesToJS(arr, data)
+	blob := js.Global().Get("Blob").New(js.Global().Get("Array").New(arr))
+	return Compress(blob, c)
+}

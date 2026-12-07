@@ -255,3 +255,17 @@ func TestCompress_ValidImageDataReturned(t *testing.T) {
 		t.Fatalf("res.Data no contiene la cabecera esperada RIFF: %v", res.Data[:4])
 	}
 }
+
+// 9. CompressBytes comprime una imagen que ya está en memoria, igual que Compress con un File
+func TestCompress_BytesInMemory(t *testing.T) {
+	cleanup := setupJSMock(t)
+	defer cleanup()
+
+	res, err := frontend.CompressBytes([]byte{0x89, 'P', 'N', 'G'}, frontend.Config{})
+	if err != nil {
+		t.Fatalf("error inesperado en CompressBytes: %v", err)
+	}
+	if !bytes.HasPrefix(res.Data, []byte("RIFF")) {
+		t.Fatalf("CompressBytes debe devolver la imagen comprimida, got %v", res.Data)
+	}
+}
