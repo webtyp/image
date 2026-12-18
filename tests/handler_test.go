@@ -5,7 +5,7 @@ package image_test
 import (
 	"testing"
 
-	"webtyp.com/image/min"
+	"webtyp.com/image/backend/min"
 )
 
 func TestHandlerUnobservedFiles(t *testing.T) {

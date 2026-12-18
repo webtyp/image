@@ -1,8 +1,7 @@
-//go:build !wasm
-
 package favicon
 
 import (
+	"webtyp.com/image/favicon"
 	"bytes"
 	"image"
 	"image/png"
@@ -54,7 +53,7 @@ var pngSpecs = []iconSpec{
 	// Install icon of a PWA manifest (webtyp.com/pwa needs 192 and 512). Not linked from <head>,
 	// and only emitted when the source is at least 512: a PWA with a smaller logo fails in
 	// pwa.Generate with a message naming the missing size, instead of shipping an upscaled icon.
-	{Name: "icon-512.png", Size: 512, Mediatype: "image/png", Rel: "", Sizes: "512x512", Type: ""},
+	{Name: favicon.LargestIcon, Size: 512, Mediatype: "image/png", Rel: "", Sizes: "512x512", Type: ""},
 }
 
 // Derive produce el juego completo a partir de la fuente.

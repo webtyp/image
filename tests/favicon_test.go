@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"webtyp.com/image/favicon"
+	"webtyp.com/image/backend/favicon"
 )
 
 func rasterPNG(t *testing.T, w, h int) []byte {

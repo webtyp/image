@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"webtyp.com/image"
-	"webtyp.com/image/min"
+	"webtyp.com/image/backend/min"
 	"webtyp.com/modfind"
 )
 

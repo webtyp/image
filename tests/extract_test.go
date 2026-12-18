@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"webtyp.com/image"
-	"webtyp.com/image/min"
+	"webtyp.com/image/backend/min"
 )
 
 func TestExtractImagesLiteral(t *testing.T) {
