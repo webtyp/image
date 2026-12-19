@@ -1,7 +1,7 @@
-package frontend
+package image
 
 import (
-	"syscall/js"
+	"webtyp.com/js"
 
 	"webtyp.com/await"
 	"webtyp.com/fmt"
@@ -13,8 +13,8 @@ const (
 	DefaultMaxEdge = 1920
 )
 
-// Config son los parametros de compresion.
-type Config struct {
+// CompressConfig son los parametros de compresion.
+type CompressConfig struct {
 	// MaxEdge es el lado mas largo en pixeles despues de redimensionar,
 	// manteniendo la proporcion. Cero = no redimensionar.
 	MaxEdge int
@@ -26,8 +26,8 @@ type Config struct {
 	Type string
 }
 
-// Result es la imagen ya comprimida.
-type Result struct {
+// CompressResult es la imagen ya comprimida.
+type CompressResult struct {
 	Data   []byte // los bytes listos para subir
 	Type   string // el MIME que el navegador produjo realmente
 	Width  int    // dimensiones finales
@@ -39,9 +39,9 @@ type Result struct {
 //
 // file es un js.Value de un objeto File o Blob — tipicamente
 // input.Get("files").Index(0) desde el evento change de un <input type=file>.
-func Compress(file js.Value, c Config) (Result, error) {
+func Compress(file js.Value, c CompressConfig) (CompressResult, error) {
 	if !js.Global().Get(jsOffscreenCanvas).Truthy() {
-		return Result{}, ErrUnsupported
+		return CompressResult{}, ErrUnsupported
 	}
 
 	if c.MaxEdge == 0 && c.Quality == 0 && c.Type == "" {
@@ -56,7 +56,7 @@ func Compress(file js.Value, c Config) (Result, error) {
 
 	bitmapVal, err := await.Promise(js.Global().Call(jsCreateImageBitmap, file))
 	if err != nil {
-		return Result{}, fmt.Errf("image/frontend: error al decodificar imagen: %v", err)
+		return CompressResult{}, fmt.Errf("image/frontend: error al decodificar imagen: %v", err)
 	}
 	defer bitmapVal.Call(jsClose)
 
@@ -90,12 +90,12 @@ func Compress(file js.Value, c Config) (Result, error) {
 
 	blobVal, err := await.Promise(canvas.Call(jsConvertToBlob, opts))
 	if err != nil {
-		return Result{}, fmt.Errf("image/frontend: error al convertir canvas a blob: %v", err)
+		return CompressResult{}, fmt.Errf("image/frontend: error al convertir canvas a blob: %v", err)
 	}
 
 	bufVal, err := await.Promise(blobVal.Call(jsArrayBuffer))
 	if err != nil {
-		return Result{}, fmt.Errf("image/frontend: error al obtener arrayBuffer: %v", err)
+		return CompressResult{}, fmt.Errf("image/frontend: error al obtener arrayBuffer: %v", err)
 	}
 
 	u8 := js.Global().Get(jsUint8Array).New(bufVal)
@@ -107,7 +107,7 @@ func Compress(file js.Value, c Config) (Result, error) {
 		resType = c.Type
 	}
 
-	return Result{
+	return CompressResult{
 		Data:   out,
 		Type:   resType,
 		Width:  w,
@@ -117,7 +117,7 @@ func Compress(file js.Value, c Config) (Result, error) {
 
 // CompressToFit repite Compress bajando la calidad hasta que el resultado
 // quepa en maxBytes, o hasta agotar los intentos.
-func CompressToFit(file js.Value, maxBytes int, c Config) (Result, error) {
+func CompressToFit(file js.Value, maxBytes int, c CompressConfig) (CompressResult, error) {
 	if c.MaxEdge == 0 && c.Quality == 0 && c.Type == "" {
 		c.MaxEdge = DefaultMaxEdge
 	}
@@ -134,7 +134,7 @@ func CompressToFit(file js.Value, maxBytes int, c Config) (Result, error) {
 		cfg.Quality = currentQuality
 		res, err := Compress(file, cfg)
 		if err != nil {
-			return Result{}, err
+			return CompressResult{}, err
 		}
 
 		if len(res.Data) <= maxBytes {
@@ -142,7 +142,7 @@ func CompressToFit(file js.Value, maxBytes int, c Config) (Result, error) {
 		}
 
 		if currentQuality <= minQuality {
-			return Result{}, fmt.Errf("image/frontend: no se pudo comprimir por debajo de %d bytes (ultimo tamaño: %d bytes)", maxBytes, len(res.Data))
+			return CompressResult{}, fmt.Errf("image/frontend: no se pudo comprimir por debajo de %d bytes (ultimo tamaño: %d bytes)", maxBytes, len(res.Data))
 		}
 
 		currentQuality -= step
@@ -155,8 +155,8 @@ func CompressToFit(file js.Value, maxBytes int, c Config) (Result, error) {
 // CompressBytes es Compress para una imagen que ya está en memoria (por ejemplo, leída de un archivo soltado o
 // elegido): arma un Blob con los bytes y lo comprime igual.
 //
-//	res, err := frontend.CompressBytes(data, frontend.Config{MaxEdge: frontend.DefaultMaxEdge, Type: "image/jpeg"})
-func CompressBytes(data []byte, c Config) (Result, error) {
+//	res, err := frontend.CompressBytes(data, frontend.CompressConfig{MaxEdge: frontend.DefaultMaxEdge, Type: "image/jpeg"})
+func CompressBytes(data []byte, c CompressConfig) (CompressResult, error) {
 	arr := js.Global().Get(jsUint8Array).New(len(data))
 	js.CopyBytesToJS(arr, data)
 	blob := js.Global().Get("Blob").New(js.Global().Get("Array").New(arr))

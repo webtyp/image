@@ -1,4 +1,4 @@
-package frontend
+package image
 
 import (
 	"webtyp.com/fmt"
