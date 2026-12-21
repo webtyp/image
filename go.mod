@@ -20,5 +20,5 @@ require (
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/context v0.0.23 // indirect
 	webtyp.com/escape v0.1.0 // indirect
-	webtyp.com/time v0.6.8 // indirect
+	webtyp.com/time v0.6.9 // indirect
 )
