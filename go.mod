@@ -8,7 +8,7 @@ require (
 	webtyp.com/await v0.1.3
 	webtyp.com/dom v0.13.41
 	webtyp.com/fmt v1.0.2
-	webtyp.com/modfind v0.0.10
+	webtyp.com/modfind v0.0.12
 )
 
 require (
